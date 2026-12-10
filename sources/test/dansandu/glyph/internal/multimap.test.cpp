@@ -14,33 +14,30 @@ Symbols symbols(T... arguments)
     return {Symbol{arguments}...};
 }
 
-TEST_CASE("Multimap")
+TEST_CLASS(MultimapTest)
 {
-    auto table = Multimap{};
-
-    const auto subscriptAt = [&](const int id) -> auto& { return table[Symbol{id}]; };
-
-    subscriptAt(0) = symbols(1, 2);
-
-    REQUIRE(subscriptAt(0) == symbols(1, 2));
-
-    subscriptAt(10) = symbols(13, 15);
-
-    REQUIRE(subscriptAt(0) == symbols(1, 2));
-
-    REQUIRE(subscriptAt(10) == symbols(13, 15));
-
-    subscriptAt(20) = symbols(26, 29, 21);
-
-    REQUIRE(subscriptAt(0) == symbols(1, 2));
-
-    REQUIRE(subscriptAt(10) == symbols(13, 15));
-
-    REQUIRE(subscriptAt(20) == symbols(26, 29, 21));
-
-    SECTION("merge with new symbol")
+public:
+    void setUp() override
     {
-        table.merge(symbols(0, 40));
+        subscriptAt(0) = symbols(1, 2);
+
+        subscriptAt(10) = symbols(13, 15);
+
+        subscriptAt(20) = symbols(26, 29, 21);
+    }
+
+    TEST_METHOD(subscript)
+    {
+        REQUIRE(subscriptAt(0) == symbols(1, 2));
+
+        REQUIRE(subscriptAt(10) == symbols(13, 15));
+
+        REQUIRE(subscriptAt(20) == symbols(26, 29, 21));
+    }
+
+    TEST_METHOD(merge_with_new_symbol)
+    {
+        table_.merge(symbols(0, 40));
 
         REQUIRE(subscriptAt(0) == symbols(1, 2));
 
@@ -51,9 +48,9 @@ TEST_CASE("Multimap")
         REQUIRE(subscriptAt(20) == symbols(26, 29, 21));
     }
 
-    SECTION("merge with existing symbols")
+    TEST_METHOD(merge_with_existing_symbols)
     {
-        table.merge(symbols(0, 20));
+        table_.merge(symbols(0, 20));
 
         REQUIRE(subscriptAt(0) == symbols(1, 2, 26, 29, 21));
 
@@ -62,12 +59,12 @@ TEST_CASE("Multimap")
         REQUIRE(subscriptAt(10) == symbols(13, 15));
     }
 
-    SECTION("iteration")
+    TEST_METHOD(iteration)
     {
         auto actualPartitions = std::vector<Symbols>{};
         auto actualValues = std::vector<Symbols>{};
 
-        table.forEach(
+        table_.forEach(
             [&](const auto& p, const auto& v)
             {
                 actualPartitions.push_back(p);
@@ -82,4 +79,12 @@ TEST_CASE("Multimap")
 
         REQUIRE(actualValues == expectedValues);
     }
-}
+
+private:
+    Symbols& subscriptAt(const int id)
+    {
+        return table_[Symbol{id}];
+    }
+
+    Multimap table_;
+};

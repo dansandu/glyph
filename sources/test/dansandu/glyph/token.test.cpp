@@ -5,29 +5,38 @@
 using dansandu::glyph::symbol::Symbol;
 using dansandu::glyph::token::Token;
 
-TEST_CASE("Token")
+TEST_CLASS(TokenTest)
 {
-    const auto symbol = Symbol{3};
+public:
+    TEST_METHOD(accessors)
+    {
+        const auto token = Token{symbol_, begin_, end_};
 
-    const auto begin = 5;
+        REQUIRE(token.getSymbol() == symbol_);
 
-    const auto end = 10;
+        REQUIRE(token.begin() == begin_);
 
-    const auto token = Token{symbol, begin, end};
+        REQUIRE(token.end() == end_);
+    }
 
-    REQUIRE(token.getSymbol() == symbol);
+    TEST_METHOD(comparison)
+    {
+        const auto token = Token{symbol_, begin_, end_};
 
-    REQUIRE(token.begin() == begin);
+        REQUIRE(token == token);
 
-    REQUIRE(token.end() == end);
+        REQUIRE(token == Token{symbol_, begin_, end_});
 
-    REQUIRE(token == token);
+        REQUIRE(token != Token{Symbol{2}, begin_, end_});
 
-    REQUIRE(token == Token{symbol, begin, end});
+        REQUIRE(token != Token{symbol_, 0, end_});
 
-    REQUIRE(token != Token{Symbol{2}, begin, end});
+        REQUIRE(token != Token{symbol_, begin_, 0});
+    }
 
-    REQUIRE(token != Token{symbol, 0, end});
+private:
+    static constexpr auto begin_ = 5;
+    static constexpr auto end_ = 10;
 
-    REQUIRE(token != Token{symbol, begin, 0});
-}
+    const Symbol symbol_{3};
+};

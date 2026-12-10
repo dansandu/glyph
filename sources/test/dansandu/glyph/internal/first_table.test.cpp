@@ -21,17 +21,10 @@ static std::set<Symbol> set(Elements&&... elements)
 }
 
 // clang-format off
-TEST_CASE("first_table")
+TEST_CLASS(FirstTableTest)
 {
-    auto firstTable = std::vector<std::vector<Symbol>>{};
-
-    const auto getFirstSet = [&firstTable](const auto symbol)
-    {
-        const auto& row = firstTable.at(symbol.getIdentifierIndex());
-        return std::set<Symbol>{row.cbegin(), row.cend()};
-    };
-
-    SECTION("grammar #1")
+public:
+    TEST_METHOD(function_call_grammar)
     {
         const auto text = R"(
             Start -> S
@@ -64,7 +57,7 @@ TEST_CASE("first_table")
         const auto parenthesesEnd   = grammar.getSymbol("parenthesesEnd");
         const auto comma            = grammar.getSymbol("comma");
 
-        firstTable = getFirstTable(grammar);
+        firstTable_ = getFirstTable(grammar);
 
         REQUIRE(getFirstSet(Start) == set(id, number, empty));
 
@@ -95,7 +88,7 @@ TEST_CASE("first_table")
         REQUIRE(getFirstSet(comma) == set(comma));
     }
 
-    SECTION("grammar #2")
+    TEST_METHOD(nullable_sequence_grammar)
     {
         const auto text = R"(
             Start -> A B C D
@@ -124,7 +117,7 @@ TEST_CASE("first_table")
         const auto c     = grammar.getSymbol("c");
         const auto d     = grammar.getSymbol("d");
 
-        firstTable = getFirstTable(grammar);
+        firstTable_ = getFirstTable(grammar);
 
         REQUIRE(getFirstSet(Start) == set(a, b, c, d, empty));
 
@@ -149,7 +142,7 @@ TEST_CASE("first_table")
         REQUIRE(getFirstSet(end) == set(end));
     }
 
-    SECTION("grammar #3")
+    TEST_METHOD(indirect_left_recursion_grammar)
     {
         const auto text = R"(
             Start -> A
@@ -169,7 +162,7 @@ TEST_CASE("first_table")
         const auto a     = grammar.getSymbol("a");
         const auto b     = grammar.getSymbol("b");
 
-        firstTable = getFirstTable(grammar);
+        firstTable_ = getFirstTable(grammar);
 
         REQUIRE(getFirstSet(Start) == set(b, a));
 
@@ -186,7 +179,7 @@ TEST_CASE("first_table")
         REQUIRE(getFirstSet(end) == set(end));
     }
 
-    SECTION("grammar #4")
+    TEST_METHOD(mutually_recursive_grammar)
     {
         const auto text = R"(
             Start -> X
@@ -254,7 +247,7 @@ TEST_CASE("first_table")
         const auto f     = grammar.getSymbol("f");
         const auto g     = grammar.getSymbol("g");
 
-        firstTable = getFirstTable(grammar);
+        firstTable_ = getFirstTable(grammar);
 
         REQUIRE(getFirstSet(Start) == set(b, f, g, c, a, e, d, empty));
 
@@ -308,5 +301,14 @@ TEST_CASE("first_table")
 
         REQUIRE(getFirstSet(end) == set(end));
     }
-}
+
+private:
+    std::set<Symbol> getFirstSet(const Symbol symbol) const
+    {
+        const auto& row = firstTable_.at(symbol.getIdentifierIndex());
+        return std::set<Symbol>{row.cbegin(), row.cend()};
+    }
+
+    std::vector<std::vector<Symbol>> firstTable_;
+};
 // clang-format on
