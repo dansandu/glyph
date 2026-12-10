@@ -3,9 +3,10 @@
 
 using dansandu::glyph::internal::text_location::getTextLocation;
 
-TEST_CASE("TextLocation")
+TEST_CLASS(TextLocationTest)
 {
-    SECTION("empty text")
+public:
+    TEST_METHOD(empty_text)
     {
         const auto textLocation = getTextLocation("", 0, 0);
 
@@ -14,7 +15,7 @@ TEST_CASE("TextLocation")
         REQUIRE(textLocation.highlight == "(empty text)");
     }
 
-    SECTION("one line text with token at the end")
+    TEST_METHOD(one_line_text_with_token_at_the_end)
     {
         const auto textLocation = getTextLocation("line", 4, 4);
 
@@ -23,7 +24,7 @@ TEST_CASE("TextLocation")
         REQUIRE(textLocation.highlight == "line\n    ^ (end of text)");
     }
 
-    SECTION("one line text with token at the beginning")
+    TEST_METHOD(one_line_text_with_token_at_the_beginning)
     {
         const auto textLocation = getTextLocation("Single line.", 0, 0);
 
@@ -32,7 +33,7 @@ TEST_CASE("TextLocation")
         REQUIRE(textLocation.highlight == "Single line.\n^");
     }
 
-    SECTION("multiline text with token on first line")
+    TEST_METHOD(multiline_text_with_token_on_first_line)
     {
         const auto textLocation = getTextLocation("First line.\nSecond line.\nThird line.", 0, 5);
 
@@ -41,7 +42,7 @@ TEST_CASE("TextLocation")
         REQUIRE(textLocation.highlight == "First line.\n^~~~~");
     }
 
-    SECTION("multiline text with token on second line")
+    TEST_METHOD(multiline_text_with_token_on_second_line)
     {
         const auto textLocation = getTextLocation("First line.\nSecond line here.\nThe third line.", 19, 23);
 
@@ -50,7 +51,7 @@ TEST_CASE("TextLocation")
         REQUIRE(textLocation.highlight == "Second line here.\n       ^~~~");
     }
 
-    SECTION("multiline text with token on third line")
+    TEST_METHOD(multiline_text_with_token_on_third_line)
     {
         const auto textLocation = getTextLocation("First line.\nSecond line here.\nThe third line.", 40, 45);
 
@@ -58,4 +59,4 @@ TEST_CASE("TextLocation")
         REQUIRE(textLocation.columnNumber == 11);
         REQUIRE(textLocation.highlight == "The third line.\n          ^~~~~");
     }
-}
+};

@@ -7,9 +7,10 @@ using dansandu::glyph::node::Node;
 using dansandu::glyph::symbol::Symbol;
 using dansandu::glyph::token::Token;
 
-TEST_CASE("Node")
+TEST_CLASS(NodeTest)
 {
-    SECTION("with token")
+public:
+    TEST_METHOD(node_with_token)
     {
         const auto token = Token{Symbol{1}, 0, 1};
 
@@ -24,7 +25,7 @@ TEST_CASE("Node")
         REQUIRE_THROW(std::logic_error, node.getRuleIndex());
     }
 
-    SECTION("with production rule")
+    TEST_METHOD(node_with_production_rule)
     {
         const auto ruleIndex = 23;
 
@@ -38,4 +39,4 @@ TEST_CASE("Node")
 
         REQUIRE_THROW(std::logic_error, node.getToken());
     }
-}
+};

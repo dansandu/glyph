@@ -24,131 +24,133 @@ using Items = std::vector<Item>;
 using Transitions = std::map<Symbol, std::vector<Item>>;
 
 // clang-format off
-TEST_CASE("Automaton")
+TEST_CLASS(AutomatonTest)
 {
-    const auto grammar = Grammar{R"(
-        Start    -> Sums
-        Sums     -> Sums add Products
-        Sums     -> Products
-        Products -> Products multiply number
-        Products -> number
-    )"};
-
-    const auto Sums     = grammar.getSymbol("Sums");
-    const auto Products = grammar.getSymbol("Products");
-    const auto end      = grammar.getSymbol("$");
-    const auto add      = grammar.getSymbol("add");
-    const auto multiply = grammar.getSymbol("multiply");
-    const auto number   = grammar.getSymbol("number");
-
-    const auto firstTable = getFirstTable(grammar);
-
-    SECTION("closure")
+public:
+    TEST_METHOD(closure_of_empty_state)
     {
-        SECTION("closure case #1")
-        {
-            const auto closure = getStateClosure({}, grammar, firstTable);
+        const auto closure = getStateClosure({}, grammar_, firstTable_);
 
-            REQUIRE(closure.empty());
-        }
-
-        SECTION("closure case #2")
-        {
-            const auto closure = getStateClosure({Item{0, 0, end}}, grammar, firstTable);
-
-            const auto expectedClosure = Items{{
-                Item{0, 0, end},
-                Item{1, 0, end},
-                Item{1, 0, add},
-                Item{2, 0, end},
-                Item{2, 0, add},
-                Item{3, 0, end},
-                Item{3, 0, add},
-                Item{3, 0, multiply},
-                Item{4, 0, end},
-                Item{4, 0, add},
-                Item{4, 0, multiply}}
-            };
-
-            REQUIRE(closure == expectedClosure);
-        }
-
-        SECTION("closure case #3")
-        {
-            const auto closure = getStateClosure({Item{0, 1, end}}, grammar, firstTable);
-
-            const auto expectedClosure = Items{Item{0, 1, end}};
-
-            REQUIRE(closure == expectedClosure);
-        }
-
-        SECTION("closure case #4")
-        {
-            const auto closure = getStateClosure({Item{1, 1, end}}, grammar, firstTable);
-
-            const auto expectedClosure = Items{Item{1, 1, end}};
-
-            REQUIRE(closure == expectedClosure);
-        }
+        REQUIRE(closure.empty());
     }
 
-    SECTION("transitions")
+    TEST_METHOD(closure_of_start_item)
     {
-        SECTION("transitions case #1")
-        {
-            const auto transitions = getStateTransitions({}, grammar);
-            
-            REQUIRE(transitions.empty());
-        }
+        const auto end      = grammar_.getSymbol("$");
+        const auto add      = grammar_.getSymbol("add");
+        const auto multiply = grammar_.getSymbol("multiply");
 
-        SECTION("transitions case #2")
-        {
-            const auto transitions = getStateTransitions({Item{0, 1, end}}, grammar);
+        const auto closure = getStateClosure({Item{0, 0, end}}, grammar_, firstTable_);
 
-            REQUIRE(transitions.empty());
-        }
+        const auto expectedClosure = Items{{
+            Item{0, 0, end},
+            Item{1, 0, end},
+            Item{1, 0, add},
+            Item{2, 0, end},
+            Item{2, 0, add},
+            Item{3, 0, end},
+            Item{3, 0, add},
+            Item{3, 0, multiply},
+            Item{4, 0, end},
+            Item{4, 0, add},
+            Item{4, 0, multiply}}
+        };
 
-        SECTION("transitions case #3")
-        {
-            const auto state = Items{
-                Item{0, 0, end},
-                Item{1, 1, multiply},
-                Item{2, 0, add},
-                Item{3, 0, add}
-            };
-
-            const auto expectedTransitions = Transitions{
-                {add,      {Item{1, 2, multiply}}},
-                {Products, {Item{2, 1, add}, Item{3, 1, add}}},
-                {Sums,     {Item{0, 1, end}}}
-            };
-
-            const auto transitions = getStateTransitions(state, grammar);
-
-            REQUIRE(transitions == expectedTransitions);
-        }
+        REQUIRE(closure == expectedClosure);
     }
 
-    SECTION("final state")
+    TEST_METHOD(closure_of_complete_item)
     {
-        SECTION("final state case #3")
-        {
-            const auto finalState = isFinalState({Item{0, 1, end}, Item{1, 1, end}}, grammar);
+        const auto end = grammar_.getSymbol("$");
 
-            REQUIRE(finalState);
-        }
+        const auto closure = getStateClosure({Item{0, 1, end}}, grammar_, firstTable_);
 
-        SECTION("final state case #3")
-        {
-            const auto finalState = !isFinalState({Item{0, 0, end}, Item{1, 1, end}, Item{2, 0, end}}, grammar);
+        const auto expectedClosure = Items{Item{0, 1, end}};
 
-            REQUIRE(finalState);
-        }
+        REQUIRE(closure == expectedClosure);
     }
 
-    SECTION("automaton") 
+    TEST_METHOD(closure_of_item_with_terminal_after_dot)
     {
-        const auto automaton = getAutomaton(grammar);
+        const auto end = grammar_.getSymbol("$");
+
+        const auto closure = getStateClosure({Item{1, 1, end}}, grammar_, firstTable_);
+
+        const auto expectedClosure = Items{Item{1, 1, end}};
+
+        REQUIRE(closure == expectedClosure);
+    }
+
+    TEST_METHOD(transitions_of_empty_state)
+    {
+        const auto transitions = getStateTransitions({}, grammar_);
+
+        REQUIRE(transitions.empty());
+    }
+
+    TEST_METHOD(transitions_of_complete_item)
+    {
+        const auto end = grammar_.getSymbol("$");
+
+        const auto transitions = getStateTransitions({Item{0, 1, end}}, grammar_);
+
+        REQUIRE(transitions.empty());
+    }
+
+    TEST_METHOD(transitions_group_items_by_symbol_after_dot)
+    {
+        const auto Sums     = grammar_.getSymbol("Sums");
+        const auto Products = grammar_.getSymbol("Products");
+        const auto end      = grammar_.getSymbol("$");
+        const auto add      = grammar_.getSymbol("add");
+        const auto multiply = grammar_.getSymbol("multiply");
+
+        const auto state = Items{
+            Item{0, 0, end},
+            Item{1, 1, multiply},
+            Item{2, 0, add},
+            Item{3, 0, add}
+        };
+
+        const auto expectedTransitions = Transitions{
+            {add,      {Item{1, 2, multiply}}},
+            {Products, {Item{2, 1, add}, Item{3, 1, add}}},
+            {Sums,     {Item{0, 1, end}}}
+        };
+
+        const auto transitions = getStateTransitions(state, grammar_);
+
+        REQUIRE(transitions == expectedTransitions);
+    }
+
+    TEST_METHOD(final_state)
+    {
+        const auto end = grammar_.getSymbol("$");
+
+        const auto finalState = isFinalState({Item{0, 1, end}, Item{1, 1, end}}, grammar_);
+
+        REQUIRE(finalState);
+    }
+
+    TEST_METHOD(non_final_state)
+    {
+        const auto end = grammar_.getSymbol("$");
+
+        const auto finalState = isFinalState({Item{0, 0, end}, Item{1, 1, end}, Item{2, 0, end}}, grammar_);
+
+        REQUIRE(!finalState);
+    }
+
+    TEST_METHOD(automaton)
+    {
+        const auto Sums     = grammar_.getSymbol("Sums");
+        const auto Products = grammar_.getSymbol("Products");
+        const auto end      = grammar_.getSymbol("$");
+        const auto add      = grammar_.getSymbol("add");
+        const auto multiply = grammar_.getSymbol("multiply");
+        const auto number   = grammar_.getSymbol("number");
+
+        const auto automaton = getAutomaton(grammar_);
 
         const auto expectedStates = std::vector<Items>{
             Items{Item{0, 0, end},
@@ -166,17 +168,17 @@ TEST_CASE("Automaton")
             Items{Item{0, 1, end},
                   Item{1, 1, end},
                   Item{1, 1, add}},
-    
+
             Items{Item{2, 1, end},
                   Item{2, 1, add},
                   Item{3, 1, end},
                   Item{3, 1, add},
                   Item{3, 1, multiply}},
-    
+
             Items{Item{4, 1, end},
                   Item{4, 1, add},
                   Item{4, 1, multiply}},
-        
+
             Items{Item{1, 2, end},
                   Item{1, 2, add},
                   Item{3, 0, end},
@@ -189,7 +191,7 @@ TEST_CASE("Automaton")
             Items{Item{3, 2, end},
                   Item{3, 2, add},
                   Item{3, 2, multiply}},
-    
+
             Items{Item{1, 3, end},
                   Item{1, 3, add},
                   Item{3, 1, end},
@@ -217,5 +219,16 @@ TEST_CASE("Automaton")
 
         REQUIRE(automaton.transitions == expectedTransitions);
     }
-}
+
+private:
+    const Grammar grammar_{R"(
+        Start    -> Sums
+        Sums     -> Sums add Products
+        Sums     -> Products
+        Products -> Products multiply number
+        Products -> number
+    )"};
+
+    const std::vector<std::vector<Symbol>> firstTable_ = getFirstTable(grammar_);
+};
 // clang-format on

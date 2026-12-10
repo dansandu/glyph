@@ -194,11 +194,12 @@ private:
     RegexTokenizer tokenizer_;
 };
 
-TEST_CASE("Parser")
+TEST_CLASS(ParserTest)
 {
-    SECTION("ArithmeticParser")
+public:
+    TEST_METHOD(arithmetic_parser_evaluation)
     {
-        auto parser = ArithmeticParser{};
+        const auto parser = ArithmeticParser{};
 
         const auto functions = std::map<std::string, double (*)(double)>{
             {"sin", std::sin},
@@ -226,6 +227,11 @@ TEST_CASE("Parser")
         REQUIRE(parser.evaluate(functions, variables, "-2 + 5") == Tolerance(3.0));
 
         REQUIRE(parser.evaluate(functions, variables, "-2 * 5") == Tolerance(-10.0));
+    }
+
+    TEST_METHOD(arithmetic_parser_syntax_errors)
+    {
+        const auto parser = ArithmeticParser{};
 
         REQUIRE_THROW(SyntaxError, parser.evaluate({}, {}, "(50 + 30"));
 
@@ -236,7 +242,7 @@ TEST_CASE("Parser")
         REQUIRE_THROW(SyntaxError, parser.evaluate({}, {}, "50+"));
     }
 
-    SECTION("parser print")
+    TEST_METHOD(print)
     {
         const auto parser = Parser{R"(
             Start -> Sums
@@ -297,5 +303,5 @@ Automaton:
 
         REQUIRE(stream.str() == expectedPrint);
     }
-}
+};
 // clang-format on

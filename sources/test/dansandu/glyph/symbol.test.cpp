@@ -3,19 +3,28 @@
 
 using dansandu::glyph::symbol::Symbol;
 
-TEST_CASE("Symbol")
+TEST_CLASS(SymbolTest)
 {
-    const auto identifierIndex = 7;
+public:
+    TEST_METHOD(identifier_index)
+    {
+        const auto identifierIndex = 7;
 
-    const auto symbol = Symbol{identifierIndex};
+        const auto symbol = Symbol{identifierIndex};
 
-    REQUIRE(symbol.getIdentifierIndex() == identifierIndex);
+        REQUIRE(symbol.getIdentifierIndex() == identifierIndex);
+    }
 
-    REQUIRE(symbol < Symbol{8});
+    TEST_METHOD(comparison)
+    {
+        const auto symbol = Symbol{7};
 
-    REQUIRE(Symbol{8} > symbol);
+        REQUIRE(symbol < Symbol{8});
 
-    REQUIRE(symbol != Symbol{8});
+        REQUIRE(Symbol{8} > symbol);
 
-    REQUIRE(symbol == symbol);
-}
+        REQUIRE(symbol != Symbol{8});
+
+        REQUIRE(symbol == symbol);
+    }
+};
