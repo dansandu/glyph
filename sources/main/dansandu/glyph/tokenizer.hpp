@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dansandu/ballotin/type_traits.hpp"
+#include "dansandu/glyph/library_export.hpp"
 #include "dansandu/glyph/token.hpp"
 
 #include <vector>
@@ -8,7 +9,7 @@
 namespace dansandu::glyph::tokenizer
 {
 
-class PRALINE_EXPORT ITokenizer
+class DANSANDU_GLYPH_EXPORT ITokenizer
 {
 public:
     virtual ~ITokenizer() noexcept;

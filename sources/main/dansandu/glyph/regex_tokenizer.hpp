@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dansandu/glyph/library_export.hpp"
 #include "dansandu/glyph/symbol.hpp"
 #include "dansandu/glyph/tokenizer.hpp"
 
@@ -10,7 +11,7 @@
 namespace dansandu::glyph::regex_tokenizer
 {
 
-class PRALINE_EXPORT RegexTokenizer : public dansandu::glyph::tokenizer::ITokenizer
+class DANSANDU_GLYPH_EXPORT RegexTokenizer : public dansandu::glyph::tokenizer::ITokenizer
 {
 public:
     explicit RegexTokenizer(

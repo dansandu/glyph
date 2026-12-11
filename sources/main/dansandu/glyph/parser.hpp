@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dansandu/glyph/library_export.hpp"
 #include "dansandu/glyph/node.hpp"
 #include "dansandu/glyph/symbol.hpp"
 #include "dansandu/glyph/token.hpp"
@@ -13,7 +14,7 @@
 namespace dansandu::glyph::parser
 {
 
-class PRALINE_EXPORT Parser
+class DANSANDU_GLYPH_EXPORT Parser
 {
 public:
     explicit Parser(const std::string_view grammar);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dansandu/glyph/library_export.hpp"
 #include "dansandu/glyph/token.hpp"
 #include "dansandu/journey/exception.hpp"
 
@@ -8,7 +9,7 @@
 namespace dansandu::glyph::node
 {
 
-class PRALINE_EXPORT Node
+class DANSANDU_GLYPH_EXPORT Node
 {
 public:
     friend constexpr auto operator<=>(const Node& left, const Node& right) = default;
@@ -56,6 +57,6 @@ private:
     dansandu::glyph::token::Token token_;
 };
 
-PRALINE_EXPORT std::ostream& operator<<(std::ostream& stream, const Node& node);
+DANSANDU_GLYPH_EXPORT std::ostream& operator<<(std::ostream& stream, const Node& node);
 
 }

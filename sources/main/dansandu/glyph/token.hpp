@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dansandu/glyph/library_export.hpp"
 #include "dansandu/glyph/symbol.hpp"
 
 #include <ostream>
@@ -8,7 +9,7 @@
 namespace dansandu::glyph::token
 {
 
-class PRALINE_EXPORT Token
+class DANSANDU_GLYPH_EXPORT Token
 {
 public:
     friend constexpr auto operator<=>(const Token& left, const Token& right) = default;
@@ -41,6 +42,6 @@ private:
     int end_;
 };
 
-PRALINE_EXPORT std::ostream& operator<<(std::ostream& stream, const Token& token);
+DANSANDU_GLYPH_EXPORT std::ostream& operator<<(std::ostream& stream, const Token& token);
 
 }

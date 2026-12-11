@@ -1,5 +1,7 @@
 #pragma once
 
+#include "dansandu/glyph/library_export.hpp"
+
 #include <compare>
 #include <ostream>
 #include <string>
@@ -7,7 +9,7 @@
 namespace dansandu::glyph::symbol
 {
 
-class PRALINE_EXPORT Symbol
+class DANSANDU_GLYPH_EXPORT Symbol
 {
 public:
     friend constexpr auto operator<=>(const Symbol& left, const Symbol& right) = default;
@@ -31,6 +33,6 @@ private:
     int identifierIndex_;
 };
 
-PRALINE_EXPORT std::ostream& operator<<(std::ostream& stream, const Symbol symbol);
+DANSANDU_GLYPH_EXPORT std::ostream& operator<<(std::ostream& stream, const Symbol symbol);
 
 }
